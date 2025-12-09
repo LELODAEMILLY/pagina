@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile App</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #f472b6, #f9a8d4, #fbcfe8);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hidden { display: none; }
+
+.card {
+  width: 100%;
+  max-width: 360px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 24px;
+  padding: 24px;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0,0,0,.2);
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-pink {
+  background: linear-gradient(90deg,#ec4899,#f472b6);
+  color: white;
+}
+
+.btn-green {
+  background: #22c55e;
+  color: white;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.2);
+  text-align: center;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: white;
+  color: #ec4899;
+}
+
+.toggle {
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.3);
+  position: relative;
+  cursor: pointer;
+}
+
+.toggle.active {
+  background: #ec4899;
+}
+
+.toggle .ball {
+  width: 22px;
+  height: 22px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  transition: .3s;
+}
+
+.toggle.active .ball {
+  transform: translateX(24px);
+}
+
+.slider {
+  width: 100%;
+}
+.desktop {
+  display: none;
+  text-align: center;
+  color: white;
+}
+
+@media (min-width:768px) {
+  .mobile { display: none; }
+  .desktop { display: block; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Desktop bloqueado -->
+<div class="desktop">
+  <h1>🚫 Acesso Bloqueado</h1>
+  <p>Apenas em dispositivos móveis</p>
+</div>
+
+<!-- Login -->
+<div id="login" class="card mobile">
+  <h2 style="text-align:center">Login</h2>
+  <button class="btn-pink" onclick="login()">Login</button>
+</div>
+
+<!-- App -->
+<div id="app" class="card mobile hidden">
+
+  <div class="tabs">
+    <div id="tab-normal" class="tab active" onclick="setTab('normal')">FF Normal</div>
+    <div id="tab-max" class="tab" onclick="setTab('max')">FF Max</div>
+  </div>
+
+  <h3 id="title" style="text-align:center">FF Normal</h3>
+
+  <!-- Toggles -->
+  <div style="margin-bottom:12px; display:flex; justify-content:space-between">
+    <span>NoRecoil</span>
+    <div class="toggle" onclick="toggle(this)"><div class="ball"></div></div>
+  </div>
+
+  <div style="margin-bottom:12px; display:flex; justify-content:space-between">
+    <span>Aumentar Precisão</span>
+    <div class="toggle" onclick="toggle(this)"><div class="ball"></div></div>
+  </div>
+
+  <div style="margin-bottom:20px; display:flex; justify-content:space-between">
+    <span>Suavização</span>
+    <div class="toggle" onclick="toggle(this,true)"><div class="ball"></div></div>
+  </div>
+
+  <!-- Sliders -->
+  <p style="text-align:center">Suavização</p>
+  <input class="slider" type="range" min="0" max="100">
+
+  <p style="text-align:center">Main</p>
+  <input class="slider" type="range" min="0" max="100">
+
+  <!-- Inject -->
+  <button id="inject" class="btn-pink" onclick="inject()">INJETAR</button>
+
+</div>
+
+<script>
+let injected = false;
+
+function login() {
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+}
+
+function setTab(tab) {
+  document.getElementById('tab-normal').classList.remove('active');
+  document.getElementById('tab-max').classList.remove('active');
+
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.getElementById('title').innerText = tab === 'normal' ? 'FF Normal' : 'FF Max';
+}
+
+function toggle(el) {
+  el.classList.toggle('active');
+}
+
+function inject() {
+  injected = !injected;
+  const btn = document.getElementById('inject');
+  if (injected) {
+    btn.innerText = 'INJETADO';
+    btn.className = 'btn-green';
+  } else {
+    btn.innerText = 'INJETAR';
+    btn.className = 'btn-pink';
+  }
+}
+</script>
+
+</body>
+</html>
+
+</body>
+</html>

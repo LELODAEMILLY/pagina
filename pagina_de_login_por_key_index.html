@@ -1,0 +1,155 @@
+<!--
+Página de login simples que só permite entrar com uma "key".
+Este arquivo contém:
+  1) index.html - implementação front-end (single-file)
+  2) Exemplo opcional de backend em Node.js (server.js) para validação segura da key
+
+AVISO DE SEGURANÇA: A validação somente no front-end (JS) é INSEGURA para produção
+porque a "key" fica visível no código do cliente. Para uso real, valide a key no
+servidor e nunca armazene chaves em texto puro no cliente.
+-->
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login por Key</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#7c3aed;--muted:#94a3b8}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(135deg,#020617 0%,#071033 60%);color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .card{width:100%;max-width:420px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    h1{margin:0 0 10px;font-size:20px}
+    p.sub{margin:0 0 20px;color:var(--muted);font-size:13px}
+    label{display:block;font-size:13px;margin-bottom:8px}
+    input[type="password"]{width:100%;padding:12px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:inherit;font-size:15px}
+    .actions{display:flex;gap:10px;margin-top:16px}
+    button{flex:1;padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:white;font-weight:600;cursor:pointer}
+    .btn-secondary{background:transparent;border:1px solid rgba(255,255,255,0.04)}
+    .msg{margin-top:12px;font-size:14px;height:20px}
+    .hidden{display:none}
+    .success{color:#86efac}
+    .error{color:#fb7185}
+    .footer{margin-top:18px;font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>Entrar com Key</h1>
+    <p class="sub">Insira a chave de acesso. Apenas usuários com a key correta podem entrar.</p>
+
+    <form id="keyForm" autocomplete="off">
+      <label for="keyInput">Chave de acesso</label>
+      <input id="keyInput" type="password" placeholder="Cole sua key aqui" required />
+
+      <div class="actions">
+        <button type="submit">Entrar</button>
+        
+      </div>
+
+      <div id="msg" class="msg" aria-live="polite"></div>
+      <div class="footer">Observação: para produção, faça validação no servidor.</div>
+    </form>
+  </main>
+
+  <script>
+(function(){
+
+  const KEYS_VALIDAS = [
+    "AB9F-X2QK-7MRT-92LA",
+    "J8KD-9QPL-22MX-ZAAA",
+    "USER-KEY-1234-AAAA"
+  ];
+
+  const form = document.getElementById('keyForm');
+  const input = document.getElementById('keyInput');
+  const msg = document.getElementById('msg');
+
+  function setMessage(text, cls){
+    msg.textContent = text;
+    msg.className = 'msg ' + (cls || '');
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const key = input.value.trim();
+
+    if(!key){
+      setMessage('Insira a key antes de continuar.', 'error');
+      return;
+    }
+
+    if(KEYS_VALIDAS.includes(key)){
+      localStorage.setItem('logged_by_key', '1');
+      setMessage('Key correta! Entrando...', 'success');
+      setTimeout(()=> window.location.href = 'pagina_auxilio.html', 700);
+    } else {
+      setMessage('Key inválida.', 'error');
+    }
+  });
+
+})();
+
+function gerarKey() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let key = "";
+  for (let i = 0; i < 4; i++) {
+    let bloco = "";
+    for (let j = 0; j < 4; j++) {
+      bloco += chars[Math.floor(Math.random() * chars.length)];
+    }
+    key += bloco + (i < 3 ? "-" : "");
+  }
+  return key;
+}
+
+console.log(gerarKey());
+
+</script>
+
+
+
+
+  <!--
+  =====================
+  Exemplo de backend (Node.js + Express) - salvar como server.js
+  Use esta abordagem em produção: não exponha a key no frontend.
+  =====================
+
+  // server.js
+  const express = require('express');
+  const session = require('express-session');
+  const bodyParser = require('body-parser');
+  const bcrypt = require('bcrypt');
+
+  const app = express();
+  app.use(bodyParser.json());
+  app.use(express.static('public'));
+  app.use(session({ secret: 'troque-para-uma-senha-secreta', resave: false, saveUninitialized: false }));
+
+  // No banco de dados/arquivo você armazenaria o hash da key, não a key em texto.
+  // Gerar hash uma vez (exemplo): const hash = await bcrypt.hash('MINHA-CHAVE-SECRETA-1234', 12);
+  const STORED_HASH_OF_KEY = '$2b$12$...'; // substitua pelo hash real
+
+  app.post('/api/login-with-key', async (req, res) => {
+    const { key } = req.body;
+    if(!key) return res.status(400).json({ ok:false, message:'Key é obrigatória' });
+
+    const match = await bcrypt.compare(key, STORED_HASH_OF_KEY);
+    if(!match) return res.status(401).json({ ok:false, message:'Key inválida' });
+
+    req.session.authenticated = true;
+    res.json({ ok:true, message:'Autenticado' });
+  });
+
+  app.get('/dashboard', (req, res) => {
+    if(!req.session.authenticated) return res.redirect('/');
+    res.send('<h1>Área protegida</h1>');
+  });
+
+  app.listen(3000, ()=> console.log('Server rodando em http://localhost:3000'));
+
+  -->
+</body>
+</html>
